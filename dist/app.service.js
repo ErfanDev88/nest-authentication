@@ -14,20 +14,33 @@ import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { User } from './schema/user.schema.js';
 import { Model } from 'mongoose';
+import { PasswordHasher } from '@nestjs/authentication';
 let AppService = class AppService {
     userModel;
-    constructor(userModel) {
+    passwordHasher;
+    constructor(userModel, passwordHasher) {
         this.userModel = userModel;
+        this.passwordHasher = passwordHasher;
     }
     async register(data) {
         const user = await this.userModel.create(data);
         return user;
     }
+    async login(data) {
+        const exist = await this.userModel.findOne({ username: data.username });
+        if (!exist)
+            return "User not found";
+        const checkPassword = await this.passwordHasher.verify(data.password, exist.password);
+        if (!checkPassword)
+            return "Wrong data";
+        return "Logged in successfully";
+    }
 };
 AppService = __decorate([
     Injectable(),
     __param(0, InjectModel(User.name)),
-    __metadata("design:paramtypes", [Model])
+    __metadata("design:paramtypes", [Model,
+        PasswordHasher])
 ], AppService);
 export { AppService };
 //# sourceMappingURL=app.service.js.map

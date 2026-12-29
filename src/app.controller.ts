@@ -15,4 +15,9 @@ export class AppController {
   async register(@Body() data:any) {
     return this.appService.register(data);
   }
+
+  @Post("/login")
+  async login(@Body() data:any) {
+    return this.appService.login(data);
+  }
 }

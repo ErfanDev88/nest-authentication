@@ -25,6 +25,9 @@ let AppController = class AppController {
     async register(data) {
         return this.appService.register(data);
     }
+    async login(data) {
+        return this.appService.login(data);
+    }
 };
 __decorate([
     Post("/register"),
@@ -33,6 +36,13 @@ __decorate([
     __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", Promise)
 ], AppController.prototype, "register", null);
+__decorate([
+    Post("/login"),
+    __param(0, Body()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", Promise)
+], AppController.prototype, "login", null);
 AppController = __decorate([
     Controller("auth"),
     __param(1, InjectModel(User.name)),

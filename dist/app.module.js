@@ -10,22 +10,42 @@ import { AppService } from './app.service.js';
 import { MongooseModule } from '@nestjs/mongoose';
 import config from 'config';
 import { User, userSchema } from './schema/user.schema.js';
+import { JwtModule } from '@nestjs/jwt';
+import { PasswordHasher } from '@nestjs/authentication';
+let HasherModule = class HasherModule {
+};
+HasherModule = __decorate([
+    Module({
+        providers: [{ provide: PasswordHasher, useValue: new PasswordHasher() }],
+        exports: [PasswordHasher],
+    })
+], HasherModule);
 let AppModule = class AppModule {
 };
 AppModule = __decorate([
     Module({
         imports: [
+            HasherModule,
             MongooseModule.forRoot(config.get("database.url")),
             MongooseModule.forFeatureAsync([{
                     name: User.name,
-                    useFactory: () => {
+                    imports: [HasherModule],
+                    inject: [PasswordHasher],
+                    useFactory: (passwordHasher) => {
                         const schema = userSchema;
                         schema.pre('save', async function () {
-                            this.password = "fs";
+                            const hashedPass = await passwordHasher.hash(this.password);
+                            this.password = hashedPass;
                         });
                         return schema;
                     }
-                }])
+                }]),
+            JwtModule.register({
+                secret: config.get("jwt_secret"),
+                signOptions: {
+                    expiresIn: "1m"
+                }
+            })
         ],
         controllers: [AppController],
         providers: [AppService],

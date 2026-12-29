@@ -12,4 +12,5 @@ export declare class AppController {
     } & {
         id: string;
     }>;
+    login(data: any): Promise<"User not found" | "Wrong data" | "Logged in successfully">;
 }
