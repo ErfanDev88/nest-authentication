@@ -10,11 +10,12 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
-import { Body, Controller, Post } from '@nestjs/common';
+import { Body, Controller, Get, Post, Req, UseGuards } from '@nestjs/common';
 import { AppService } from './app.service.js';
 import { InjectModel } from '@nestjs/mongoose';
 import { User } from './schema/user.schema.js';
 import { Model } from 'mongoose';
+import { AuthGuard } from './guards/auth.guard.js';
 let AppController = class AppController {
     appService;
     userModel;
@@ -27,6 +28,9 @@ let AppController = class AppController {
     }
     async login(data) {
         return this.appService.login(data);
+    }
+    async profile(req) {
+        return this.appService.profile(req);
     }
 };
 __decorate([
@@ -43,6 +47,14 @@ __decorate([
     __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", Promise)
 ], AppController.prototype, "login", null);
+__decorate([
+    UseGuards(AuthGuard),
+    Get("/profile"),
+    __param(0, Req()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", Promise)
+], AppController.prototype, "profile", null);
 AppController = __decorate([
     Controller("auth"),
     __param(1, InjectModel(User.name)),

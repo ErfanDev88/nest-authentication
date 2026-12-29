@@ -3,12 +3,14 @@ import { InjectModel } from '@nestjs/mongoose';
 import { User } from './schema/user.schema.js';
 import { Model } from 'mongoose';
 import { PasswordHasher } from '@nestjs/authentication';
+import { JwtService } from '@nestjs/jwt';
 
 @Injectable()
 export class AppService {
   constructor(
     @InjectModel(User.name) private readonly userModel:Model<User>,
-    private readonly passwordHasher: PasswordHasher
+    private readonly passwordHasher: PasswordHasher,
+    private readonly jwtService: JwtService
   ){}
 
   async register(data: any) {
@@ -22,6 +24,13 @@ export class AppService {
     const checkPassword = await this.passwordHasher.verify(data.password, exist.password)
     if(!checkPassword) return "Wrong data"
 
-    return "Logged in successfully"
+    const payload = { id: exist.id }
+    const token = await this.jwtService.sign(payload)
+    return token
+  }
+
+  async profile(req: any){
+    const user = await this.userModel.findById(req.user);
+    return user
   }
 }

@@ -15,12 +15,15 @@ import { InjectModel } from '@nestjs/mongoose';
 import { User } from './schema/user.schema.js';
 import { Model } from 'mongoose';
 import { PasswordHasher } from '@nestjs/authentication';
+import { JwtService } from '@nestjs/jwt';
 let AppService = class AppService {
     userModel;
     passwordHasher;
-    constructor(userModel, passwordHasher) {
+    jwtService;
+    constructor(userModel, passwordHasher, jwtService) {
         this.userModel = userModel;
         this.passwordHasher = passwordHasher;
+        this.jwtService = jwtService;
     }
     async register(data) {
         const user = await this.userModel.create(data);
@@ -33,14 +36,21 @@ let AppService = class AppService {
         const checkPassword = await this.passwordHasher.verify(data.password, exist.password);
         if (!checkPassword)
             return "Wrong data";
-        return "Logged in successfully";
+        const payload = { id: exist.id };
+        const token = await this.jwtService.sign(payload);
+        return token;
+    }
+    async profile(req) {
+        const user = await this.userModel.findById(req.user);
+        return user;
     }
 };
 AppService = __decorate([
     Injectable(),
     __param(0, InjectModel(User.name)),
     __metadata("design:paramtypes", [Model,
-        PasswordHasher])
+        PasswordHasher,
+        JwtService])
 ], AppService);
 export { AppService };
 //# sourceMappingURL=app.service.js.map
